@@ -146,7 +146,7 @@ function Benchmark() {
       </div>
       <p className="flex justify-between border-t-[0.5px] border-panel-line px-[15px] py-2 text-panel-muted">
         <a
-          href="https://github.com/rokartur/rscode#benchmark"
+          href="https://github.com/FerranSuils/rscode#benchmark"
           className="transition-colors duration-150 hover:text-panel-fg"
         >
           How it was measured

@@ -6,7 +6,7 @@ import { Icon, RustMark } from "../icon";
 
 export const Route = createFileRoute("/")({ component: Page });
 
-const repo = "https://github.com/rokartur/rscode";
+const repo = "https://github.com/FerranSuils/rscode";
 const latest = `${repo}/releases/latest`;
 // Windows ships as a pre-release, which /releases/latest skips.
 // Each icon has its own move while the pointer is on its button.
