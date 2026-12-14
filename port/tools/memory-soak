@@ -3,10 +3,10 @@
 # the median of the last 5 rounds over 1.3 times that of rounds 3 to 7. The workloads are in
 # port/fixtures/extensions/memory-soak/tests/index.js. Run on the Studio after port/tools/package-app:
 #   port/tools/studio --lane 'port/tools/memory-soak'    env MODE (browse, typing or all; default browse),
-#   ROUNDS (default 20, at least 10), FOLDER (default the VS Code 1.148.0 checkout), APP (default native/target/RSCode.app),
+#   ROUNDS (default 20, at least 10), FOLDER (default the VS Code 1.148.0 checkout), APP (default native/target/Nordic Code.app),
 #   SETTINGS (the user settings.json, default the start editor and AI features off)
 set -uo pipefail
-APP=${APP:-$PWD/native/target/RSCode.app}
+APP=${APP:-$PWD/native/target/Nordic Code.app}
 FOLDER=${FOLDER:-$HOME/Developer/vscode-ref-1.150.0}
 tests=$PWD/port/fixtures/extensions/memory-soak
 source port/tools/gui-lock.sh

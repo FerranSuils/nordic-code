@@ -10,19 +10,19 @@ code=$?
 [ "$code" -eq 127 ] || exit "$code"
 missing=$(ldd "$app" 2>/dev/null | sed -n 's/^[[:space:]]*\([^[:space:]]*\) => not found$/  \1/p')
 [ -n "$missing" ] || exit "$code"
-message="RSCode cannot start: these libraries are missing:
+message="Nordic Code cannot start: these libraries are missing:
 $missing
-Install the packages that provide them. RSCode needs WebKitGTK 4.1, GTK 3 and OpenSSL 3:
+Install the packages that provide them. Nordic Code needs WebKitGTK 4.1, GTK 3 and OpenSSL 3:
   Ubuntu, Debian: sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0t64 libssl3t64
   Fedora: sudo dnf install webkit2gtk4.1 gtk3 'libssl.so.3()(64bit)'"
 printf '%s\n' "$message" >&2
 if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
   if command -v zenity >/dev/null 2>&1; then
-    zenity --error --title=RSCode --no-markup --text="$message"
+    zenity --error --title="Nordic Code" --no-markup --text="$message"
   elif command -v kdialog >/dev/null 2>&1; then
-    kdialog --title RSCode --error "$message"
+    kdialog --title "Nordic Code" --error "$message"
   elif command -v notify-send >/dev/null 2>&1; then
-    notify-send --urgency=critical RSCode "$message"
+    notify-send --urgency=critical "Nordic Code" "$message"
   fi
 fi
 exit "$code"

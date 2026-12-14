@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Telemetry source search (milestone 19): no telemetry or experimentation endpoint string in what a RSCode
+// Telemetry source search (milestone 19): no telemetry or experimentation endpoint string in what a Nordic Code
 // build loads: the release binary, the extension host bundle, and the built-in extensions with the packages they
 // resolve (port/tools/shipped-files.ts). Run on the Studio after a release build and port/tools/build-exthost:
 //   port/tools/studio 'port/tools/telemetry-source-check'   (env VSCODE_GPUI_EXTENSIONS, default the reference's extensions)

@@ -1,9 +1,9 @@
-; The user setup of RSCode, upstream's build/win32/code.iss with InstallTarget "user": {userpf}\<NameLong>,
+; The user setup of Nordic Code, upstream's build/win32/code.iss with InstallTarget "user": {userpf}\<NameLong>,
 ; Start menu entry, Explorer "Open with" entries, App Paths and {app}\bin on the user PATH. Unsigned (port/notes.md
 ; milestone 24). Left out: file associations, the background update (inno_updater), the Windows 11 context menu
 ; package and the tunnel service. Built by port/tools/windows/user-setup:
 ;   iscc /DSourceDir=<package folder> /DOutputDir=<dir> /DArch=x64|arm64 /DVersion=<display version>
-;     /DRawVersion=<a.b.c.d> /DNameLong=RSCode /DNameShort=RSCode /DApplicationName=rscode
+;     /DRawVersion=<a.b.c.d> /DNameLong="Nordic Code" /DNameShort="Nordic Code" /DArtifactName=NordicCode /DApplicationName=rscode
 ;     /DRepoDir=<repo> /DUpstream=<VS Code tree> port\tools\windows\code.iss
 #if Arch == "arm64"
   #define AppId "{{F8F0DCDE-7FF8-4EA7-ACCD-EC89BD74389B}"
@@ -23,7 +23,7 @@ AppUpdatesURL=https://github.com/rokartur/rscode/releases
 DefaultGroupName={#NameLong}
 AllowNoIcons=yes
 OutputDir={#OutputDir}
-OutputBaseFilename={#NameShort}UserSetup-{#Arch}-{#Version}
+OutputBaseFilename={#ArtifactName}UserSetup-{#Arch}-{#Version}
 Compression=lzma2
 SolidCompression=yes
 SetupIconFile={#RepoDir}\port\AppIcon.ico

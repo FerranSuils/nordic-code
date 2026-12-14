@@ -175,8 +175,8 @@ impl Workbench {
 
     /// `showRestartDialog`.
     fn restart_dialog(&self, language: &str, window: &mut Window, cx: &mut Context<Self>) -> futures::channel::oneshot::Receiver<(usize, bool)> {
-        let message = format!("Restart RSCode to switch to {language}?");
-        let detail = format!("To change the display language to {language}, RSCode needs to restart.");
+        let message = format!("Restart {} to switch to {language}?", crate::product::name_long());
+        let detail = format!("To change the display language to {language}, {} needs to restart.", crate::product::name_long());
         dialog::show_message_box(window, crate::dialog::InTests::Confirm, PromptLevel::Info, &message, Some(&detail), &["Restart", "Cancel"], None, cx)
     }
 

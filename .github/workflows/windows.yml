@@ -69,7 +69,7 @@ jobs:
           PRERELEASE: ${{ inputs.prerelease && '1' || '' }}
       - name: packaged smoke
         if: ${{ !cancelled() }}
-        run: APP=native/target/RSCode-win32-${{ matrix.arch }}/rscode.exe port/tools/linux/smoke
+        run: APP=native/target/NordicCode-win32-${{ matrix.arch }}/rscode.exe port/tools/linux/smoke
       - name: user setup
         if: ${{ !cancelled() }}
         run: |
@@ -84,16 +84,16 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $setup = Get-Item native/target/RSCodeUserSetup-${{ matrix.arch }}-*.exe
+          $setup = Get-Item native/target/NordicCodeUserSetup-${{ matrix.arch }}-*.exe
           Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=!runcode' -Wait
           $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
           $version = rscode --version
           $version
           if ($LASTEXITCODE -ne 0 -or -not $version) { throw 'rscode --version failed' }
-          $uninstaller = "$env:LOCALAPPDATA\Programs\RSCode\unins000.exe"
+          $uninstaller = "$env:LOCALAPPDATA\Programs\Nordic Code\unins000.exe"
           Start-Process $uninstaller -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
-          if (Test-Path "$env:LOCALAPPDATA\Programs\RSCode\rscode.exe") { throw 'the uninstall left rscode.exe' }
-          if ([Environment]::GetEnvironmentVariable('Path', 'User') -like '*RSCode\bin*') { throw 'the uninstall left the PATH entry' }
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Nordic Code\rscode.exe") { throw 'the uninstall left rscode.exe' }
+          if ([Environment]::GetEnvironmentVariable('Path', 'User') -like '*Nordic Code\bin*') { throw 'the uninstall left the PATH entry' }
       # updateService.win32.ts on the runner: the same build one release lower, installed and reading a local feed
       # that names the setup above, checks, downloads, restarts to update and comes back as the setup's release.
       - name: update the user setup in place
@@ -109,16 +109,16 @@ jobs:
           Remove-Item Env:OUT, Env:RELEASE, Env:UPDATE_URL
           $feed = "$env:RUNNER_TEMP\update-feed"
           New-Item -ItemType Directory -Force "$feed\latest\download", "$feed\download\pre-release" | Out-Null
-          Copy-Item (Get-Item native/target/RSCodeUserSetup-$arch-*.exe).FullName "$feed\setup.exe"
+          Copy-Item (Get-Item native/target/NordicCodeUserSetup-$arch-*.exe).FullName "$feed\setup.exe"
           $entry = Get-Content "native/target/win32-$arch-user-prerelease.json" | ConvertFrom-Json
           $entry.url = 'http://127.0.0.1:47321/setup.exe'
           $entry | ConvertTo-Json | Set-Content "$feed\latest\download\win32-$arch-user.json"
           $entry | ConvertTo-Json | Set-Content "$feed\download\pre-release\win32-$arch-user-prerelease.json"
           $server = Start-Process bun -ArgumentList 'port/tools/update-feed', $feed, '47321' -PassThru -NoNewWindow
-          $lower = Get-Item "$env:RUNNER_TEMP\update-base\RSCodeUserSetup-$arch-*.exe"
+          $lower = Get-Item "$env:RUNNER_TEMP\update-base\NordicCodeUserSetup-$arch-*.exe"
           $setup = Start-Process $lower.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=!runcode' -PassThru
           if (-not $setup.WaitForExit(300000)) { throw 'the lower release setup did not finish in 5 minutes' }
-          $app = "$env:LOCALAPPDATA\Programs\RSCode"
+          $app = "$env:LOCALAPPDATA\Programs\Nordic Code"
           $installed = { try { (Get-Content "$app\resources\app\product.json" -Raw | ConvertFrom-Json).release } catch { $null } }
           if ((& $installed) -ne $release - 1) { throw "installed release $(& $installed), not $($release - 1)" }
           Write-Host "installed release $(& $installed), starting the update"
@@ -148,7 +148,7 @@ jobs:
         with:
           name: win32-${{ matrix.arch }}
           path: |
-            native/target/RSCode-*-win32-${{ matrix.arch }}.zip
-            native/target/RSCodeUserSetup-${{ matrix.arch }}-*.exe
+            native/target/NordicCode-*-win32-${{ matrix.arch }}.zip
+            native/target/NordicCodeUserSetup-${{ matrix.arch }}-*.exe
             native/target/win32-${{ matrix.arch }}*.json
           if-no-files-found: error

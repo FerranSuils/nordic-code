@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts the packaged RSCode.app (port/tools/package-app) from outside the checkout on a copy of
+# Starts the packaged Nordic Code.app (port/tools/package-app) from outside the checkout on a copy of
 # port/fixtures/workspace with notes.txt, without VSCODE_GPUI_EXTENSIONS, so every file comes from the bundle, and
 # checks the extension host started from the bundled bun and activated the eager built-ins (vscode.git needs a trusted
 # workspace, so trust is off as in port/tools/linux/smoke) and that README.md activates the markdown built-ins
@@ -10,7 +10,7 @@
 set -uo pipefail
 repo=$PWD
 source port/tools/vscode-src.sh
-APP=${APP:-$PWD/native/target/RSCode.app}
+APP=${APP:-$PWD/native/target/Nordic Code.app}
 source port/tools/gui-lock.sh
 dir=$(mktemp -d)
 cp -R port/fixtures/workspace "$dir/workspace"

@@ -30,7 +30,7 @@
       "required": ["id"]
     },
     "default": [{ "id": "open-vsx", "name": "Open VSX", "type": "vscode", "url": "https://open-vsx.org/vscode/gallery" }],
-    "markdownDescription": "RSCode: the extension stores, searched together and asked for an extension in this order. An installed extension updates only from the store it came from. The product's stores are listed by default: an entry with one's `id` changes only the fields it names, and `\"enabled\": false` turns it off. Any other entry adds a store and needs a `type` and a `url`. **Extensions: Manage Stores...** enables, adds and removes stores.",
+    "markdownDescription": "Nordic Code: the extension stores, searched together and asked for an extension in this order. An installed extension updates only from the store it came from. The product's stores are listed by default: an entry with one's `id` changes only the fields it names, and `\"enabled\": false` turns it off. Any other entry adds a store and needs a `type` and a `url`. **Extensions: Manage Stores...** enables, adds and removes stores.",
     "scope": 1,
     "policy": {
       "name": "ExtensionStores",
@@ -44,10 +44,10 @@
   "window.appIcon": {
     "type": "string",
     "enum": ["default", "bars", "barsCream"],
-    "enumDescriptions": ["The RSCode icon: a slanted block cursor with two eyes on an orange background.", "Three slanted gradient bars, indented like lines of code, on a black background.", "The three bars on a cream background, black in dark mode."],
+    "enumDescriptions": ["The Nordic Code icon: the Nordic Byte mark, a blue and an orange stroke on navy.", "Three slanted gradient bars, indented like lines of code, on a black background.", "The three bars on a cream background, black in dark mode."],
     "default": "default",
     "scope": 1,
-    "description": "RSCode: the look of the Dock icon. It follows the system's light or dark appearance; Finder and Launchpad keep the default icon.",
+    "description": "Nordic Code: the look of the Dock icon. It follows the system's light or dark appearance; Finder and Launchpad keep the default icon.",
     "section": { "id": "window", "title": "Window", "order": 8 },
     "restricted": false
   },

@@ -1,6 +1,6 @@
 {
-	"nameShort": "RSCode",
-	"nameLong": "RSCode",
+	"nameShort": "Nordic Code",
+	"nameLong": "Nordic Code",
 	"applicationName": "rscode",
 	"dataFolderName": ".rscode",
 	"darwinBundleIdentifier": "com.rokartur.rscode",
