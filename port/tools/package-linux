@@ -1,14 +1,14 @@
 #!/usr/bin/env bun
-// Packages the Linux build as VS Code's Linux archive lays it out: RSCode-linux-<arch>/ with the release binary
+// Packages the Linux build as VS Code's Linux archive lays it out: NordicCode-linux-<arch>/ with the release binary
 // (named applicationName, as code.sh starts it) and bun, bin/<applicationName> from upstream's linux code.sh, and the
 // app files in resources/app (port/tools/app-files.ts; product.rs BUNDLED_APP). The packages' native modules, built
 // for macOS by the reference's pnpm install, are rebuilt for Linux with node-gyp. Then it writes
-// RSCode-<display version>-linux-<arch>.tar.gz and the folder as RSCode-<display version>-linux-<arch>.AppImage
+// NordicCode-<display version>-linux-<arch>.tar.gz and the folder as NordicCode-<display version>-linux-<arch>.AppImage
 // (port/tools/linux/appimage) next to the folder, and the feed entries of port/notes.md "Update feed":
 // linux-<arch>-prerelease.json and, unless PRERELEASE=1, linux-<arch>.json.
 // Run on Linux after `cargo gc build --release -p app` and port/tools/build-exthost, for the host's arch:
 //   port/tools/linux-build 'port/tools/package-linux'    env VSCODE_GPUI_EXTENSIONS (default the VS Code tree's
-//   extensions), OUT (default <target dir>/RSCode-linux-<arch>), VERSION, PRERELEASE=1, TAG, PRODUCT as package-app.
+//   extensions), OUT (default <target dir>/NordicCode-linux-<arch>), VERSION, PRERELEASE=1, TAG, PRODUCT as package-app.
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { buildProduct, copyAppFiles, displayVersion, rebuildNativeModule, writeFeedEntries } from './app-files.ts';
@@ -23,7 +23,7 @@ const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
 const elfMachine = arch === 'arm64' ? 'ARM aarch64' : 'x86-64';
 const targetDir = process.env.CARGO_TARGET_DIR ?? join(process.cwd(), 'native/target');
 const extensionsDir = process.env.VSCODE_GPUI_EXTENSIONS ?? join(vscodeSrc, 'extensions');
-const out = process.env.OUT ?? join(targetDir, `RSCode-${platform}-${arch}`);
+const out = process.env.OUT ?? join(targetDir, `NordicCode-${platform}-${arch}`);
 const product = await buildProduct();
 const name = product.applicationName;
 
@@ -74,12 +74,12 @@ if (wrong.length) {
 	throw new Error(`not a ${platform}-${arch} binary: ${wrong.join(', ')}`);
 }
 
-const archive = join(dirname(out), `RSCode-${displayVersion(product)}-${platform}-${arch}.tar.gz`);
+const archive = join(dirname(out), `NordicCode-${displayVersion(product)}-${platform}-${arch}.tar.gz`);
 rmSync(archive, { force: true });
 await Bun.$`tar -czf ${archive} -C ${dirname(out)} ${basename(out)}`;
 await writeFeedEntries(archive, product, platform, arch);
 const size = (await Bun.$`du -sh ${out}`.text()).split('\t')[0];
-const appImage = join(dirname(out), `RSCode-${displayVersion(product)}-${platform}-${arch}.AppImage`);
+const appImage = join(dirname(out), `NordicCode-${displayVersion(product)}-${platform}-${arch}.AppImage`);
 await Bun.$`port/tools/linux/appimage ${out} ${name} ${appImage}`;
 const archiveSize = (await Bun.$`du -sh ${archive}`.text()).split('\t')[0];
 const appImageSize = (await Bun.$`du -sh ${appImage}`.text()).split('\t')[0];

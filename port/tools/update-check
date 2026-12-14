@@ -46,9 +46,9 @@ if (process.env.SKIP_PACKAGE !== '1') {
 	await pack('P', { VERSION: '1.149.0', IDENTITY: identity, PRERELEASE: '1' });
 	await pack('foreign', { VERSION: '1.148.0', IDENTITY: foreignIdentity, TAG: 'foreign' });
 	// N+1 re-signed ad hoc, as an unsigned build would be.
-	cpSync(join(packages, 'N1/RSCode.app'), join(packages, 'adhoc/RSCode.app'), { recursive: true, verbatimSymlinks: true });
-	await Bun.$`codesign --force --deep --sign - ${join(packages, 'adhoc/RSCode.app')}`;
-	await Bun.$`ditto -c -k --keepParent ${join(packages, 'adhoc/RSCode.app')} ${join(packages, `adhoc/RSCode-1.148.0-${platform}.zip`)}`;
+	cpSync(join(packages, 'N1/Nordic Code.app'), join(packages, 'adhoc/Nordic Code.app'), { recursive: true, verbatimSymlinks: true });
+	await Bun.$`codesign --force --deep --sign - ${join(packages, 'adhoc/Nordic Code.app')}`;
+	await Bun.$`ditto -c -k --keepParent ${join(packages, 'adhoc/Nordic Code.app')} ${join(packages, `adhoc/NordicCode-1.148.0-${platform}.zip`)}`;
 }
 rmSync(feed, { recursive: true, force: true });
 for (const [name, tag] of [['N1', 'v1.148.0'], ['P', 'v1.149.0-insider'], ['foreign', 'foreign'], ['adhoc', 'adhoc']]) {
@@ -112,11 +112,11 @@ async function latest() {
 	const settings = readFileSync(join(run.data, 'User/settings.json'), 'utf8');
 	await palette(first.pid, 'Restart to Update');
 	check('latest: N quit', await waitUntil(() => first.exitCode !== null || first.signalCode !== null, 30_000));
-	check('latest: the helper installed N+1', await waitFor(join(shipit, 'ShipIt_stderr.log'), `installed ${shipit}/update/extracted/RSCode.app at ${run.app}`, 60_000));
+	check('latest: the helper installed N+1', await waitFor(join(shipit, 'ShipIt_stderr.log'), `installed ${shipit}/update/extracted/Nordic Code.app at ${run.app}`, 60_000));
 	check('latest: N+1 relaunched', await waitFor(join(shipit, 'ShipIt_stderr.log'), `relaunched ${run.app}/Contents/MacOS/rscode`, 10_000));
 	check('latest: N+1 runs from the same path', version(run.app) === '1.148.0', version(run.app));
 	check('latest: N+1 signature valid', (await Bun.$`codesign --verify --deep --strict ${run.app}`.nothrow().quiet()).exitCode === 0);
-	check('latest: the old copy is deleted', !existsSync(join(run.app, '../.RSCode.app.old')));
+	check('latest: the old copy is deleted', !existsSync(join(run.app, '../.Nordic Code.app.old')));
 	const relaunched = await processesOf(run.data);
 	check('latest: N+1 runs with the same arguments', relaunched.some(command => command.startsWith(`${run.app}/Contents/MacOS/rscode --user-data-dir ${run.data}`)), relaunched.join(' | '));
 	check('latest: settings kept', readFileSync(join(run.data, 'User/settings.json'), 'utf8') === settings);
@@ -149,7 +149,7 @@ async function metered() {
 	check('title bar: the Update entry shows', entry !== undefined);
 	await screenshot(child.pid, 'title-bar-ready');
 	await cua('click', { pid: child.pid, window_id: entry!.window_id, element_token: entry!.token });
-	check('title bar: the entry restarts to update', await waitFor(join(shipit, 'ShipIt_stderr.log'), `installed ${shipit}/update/extracted/RSCode.app at ${run.app}`, 60_000));
+	check('title bar: the entry restarts to update', await waitFor(join(shipit, 'ShipIt_stderr.log'), `installed ${shipit}/update/extracted/Nordic Code.app at ${run.app}`, 60_000));
 	check('title bar: N+1 installed', await waitUntil(() => version(run.app) === '1.148.0', 10_000), version(run.app));
 	await Bun.sleep(2000);
 	await Bun.$`pkill -f ${run.data}`.nothrow().quiet();
@@ -228,7 +228,7 @@ async function failureCases() {
 	serveFeeds(n1, n1);
 	await palette(child.pid, 'Check for Updates');
 	check('swap failure: N+1 ready', await waitFor(run.log, 'update#setState ready', 150_000));
-	const staged = join(shipit, 'update/extracted/RSCode.app');
+	const staged = join(shipit, 'update/extracted/Nordic Code.app');
 	await Bun.$`chflags uchg ${staged}`;
 	try {
 		await palette(child.pid, 'Restart to Update');
@@ -247,12 +247,12 @@ async function readOnly() {
 	serveFeeds(n1, n1);
 	const image = join(scratch, 'readonly.dmg');
 	rmSync(image, { force: true });
-	await Bun.$`hdiutil create -quiet -srcfolder ${join(packages, 'N/RSCode.app')} -volname RSCodeReadOnly -format UDZO ${image}`;
+	await Bun.$`hdiutil create -quiet -srcfolder ${join(packages, 'N/Nordic Code.app')} -volname NordicCodeReadOnly -format UDZO ${image}`;
 	const mount = join(scratch, 'run-readonly');
 	mkdirSync(mount, { recursive: true });
 	await Bun.$`hdiutil attach -quiet -nobrowse -readonly -mountpoint ${join(mount, 'volume')} ${image}`;
 	try {
-		const run = { root: mount, app: join(mount, 'volume/RSCode.app'), data: userData(mount, { 'update.mode': 'manual' }), log: join(mount, 'app.log') };
+		const run = { root: mount, app: join(mount, 'volume/Nordic Code.app'), data: userData(mount, { 'update.mode': 'manual' }), log: join(mount, 'app.log') };
 		const child = launch(run);
 		// update.ts registers Check for Updates for the idle state; under load the window takes longer than any fixed sleep.
 		check('read-only: idle', await waitFor(run.log, 'update#setState idle', 90_000));
@@ -271,7 +271,7 @@ async function readOnly() {
 }
 
 async function pack(name: string, env: Record<string, string>) {
-	const out = join(packages, name, 'RSCode.app');
+	const out = join(packages, name, 'Nordic Code.app');
 	const product = JSON.stringify({ updateUrl, releaseNotesUrl: `${updateUrl}/notes` });
 	const result = await Bun.$`port/tools/package-app`.env({ ...process.env, ...env, OUT: out, PRODUCT: product }).nothrow();
 	// package-app exits 3 where Gatekeeper assessments are disabled; the zip is written once codesign verified.
@@ -296,8 +296,8 @@ function install(name: string, settings: object) {
 	const root = join(scratch, `run-${name}`);
 	rmSync(root, { recursive: true, force: true });
 	mkdirSync(join(root, 'Applications'), { recursive: true });
-	const app = join(root, 'Applications/RSCode.app');
-	Bun.spawnSync(['ditto', join(packages, 'N/RSCode.app'), app]);
+	const app = join(root, 'Applications/Nordic Code.app');
+	Bun.spawnSync(['ditto', join(packages, 'N/Nordic Code.app'), app]);
 	return { root, app, data: userData(root, settings), log: join(root, 'app.log') };
 }
 

@@ -972,7 +972,7 @@ mod tests {
         let workspace = Workspace::from_file(file.clone());
         let paths = SessionPaths { app_root: Path::new("/app"), user_data: Path::new("/user"), workspace: Some(&workspace) };
         let init = init_data(&paths, &[], "1.147.0");
-        assert_eq!(init["environment"]["appName"], "RSCode");
+        assert_eq!(init["environment"]["appName"], "Nordic Code");
         let name = format!("session-test-{} (Workspace)", std::process::id());
         assert_eq!(init["workspace"]["name"], name);
         assert_eq!(init["workspace"]["configuration"], file_uri(&file));

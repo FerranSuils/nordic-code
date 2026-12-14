@@ -2,7 +2,7 @@
 // Builds the user setup of the package-windows folder (port/tools/windows/code.iss), as gulpfile.vscode.win32.ts
 // does: the folder's product.json gets `target: "user"`, which makes an installed app update in place
 // (win32UpdateType.ts; the zip has no target and updates by a download link). Writes
-// <nameShort>UserSetup-<arch>-<display version>.exe and its feed entries, win32-<arch>-user.json and
+// NordicCodeUserSetup-<arch>-<display version>.exe and its feed entries, win32-<arch>-user.json and
 // win32-<arch>-user-prerelease.json (port/notes.md "Update feed").
 // Run on Windows after port/tools/package-windows, with iscc on PATH (windows.yml):
 //   bun port/tools/windows/user-setup    env OUT (default <target dir>), TAG as package-windows; RELEASE and
@@ -14,7 +14,7 @@ import { vscodeSrc } from '../vscode-src.ts';
 
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
 const targetDir = process.env.CARGO_TARGET_DIR ?? join(process.cwd(), 'native/target');
-const source = join(targetDir, `RSCode-win32-${arch}`);
+const source = join(targetDir, `NordicCode-win32-${arch}`);
 const out = process.env.OUT ?? targetDir;
 const productPath = join(source, 'resources/app/product.json');
 const product = JSON.parse(readFileSync(productPath, 'utf8'));
@@ -29,5 +29,5 @@ writeFileSync(productPath, JSON.stringify(product, null, '\t'));
 
 const version = displayVersion(product);
 const rawVersion = `${product.version.split('-')[0]}.${product.release}`;
-await Bun.$`iscc -Q -DSourceDir=${source} -DOutputDir=${out} -DArch=${arch} -DVersion=${version} -DRawVersion=${rawVersion} -DNameLong=${product.nameLong} -DNameShort=${product.nameShort} -DApplicationName=${product.applicationName} -DRepoDir=${process.cwd()} -DUpstream=${vscodeSrc} port/tools/windows/code.iss`;
-await writeFeedEntries(join(out, `${product.nameShort}UserSetup-${arch}-${version}.exe`), product, 'win32', `${arch}-user`);
+await Bun.$`iscc -Q -DSourceDir=${source} -DOutputDir=${out} -DArch=${arch} -DVersion=${version} -DRawVersion=${rawVersion} -DNameLong=${product.nameLong} -DNameShort=${product.nameShort} -DArtifactName=NordicCode -DApplicationName=${product.applicationName} -DRepoDir=${process.cwd()} -DUpstream=${vscodeSrc} port/tools/windows/code.iss`;
+await writeFeedEntries(join(out, `NordicCodeUserSetup-${arch}-${version}.exe`), product, 'win32', `${arch}-user`);

@@ -91,7 +91,7 @@ jobs:
         with:
           name: linux-${{ matrix.arch }}
           path: |
-            native/target/RSCode-*-linux-${{ matrix.arch }}.tar.gz
-            native/target/RSCode-*-linux-${{ matrix.arch }}.AppImage
+            native/target/NordicCode-*-linux-${{ matrix.arch }}.tar.gz
+            native/target/NordicCode-*-linux-${{ matrix.arch }}.AppImage
             native/target/linux-${{ matrix.arch }}*.json
           if-no-files-found: error

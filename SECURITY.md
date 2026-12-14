@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-Only the latest release and the current pre-release get security fixes. Update before you report: the app updates itself on macOS, and the newest builds are on the [releases page](https://github.com/rokartur/rscode/releases).
+Only the latest release and the current pre-release get security fixes. Update before you report: the app updates itself on macOS, and the newest builds are on the [releases page](https://github.com/FerranSuils/rscode/releases).
 
 ## Report a vulnerability
 
-Report it privately through GitHub: [Report a vulnerability](https://github.com/rokartur/rscode/security/advisories/new). Do not open a public issue, pull request or discussion about it.
+Report it privately through GitHub: [Report a vulnerability](https://github.com/FerranSuils/rscode/security/advisories/new). Do not open a public issue, pull request or discussion about it.
 
 Include:
 

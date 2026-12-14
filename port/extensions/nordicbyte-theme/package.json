@@ -1,0 +1,30 @@
+{
+	"name": "nordicbyte-theme",
+	"displayName": "Nordic Byte Themes",
+	"description": "The Nordic Byte color themes: navy surfaces with the Nordic Byte orange accent, dark and light.",
+	"version": "1.0.0",
+	"publisher": "rscode",
+	"license": "MIT",
+	"engines": {
+		"vscode": "^1.148.0"
+	},
+	"categories": [
+		"Themes"
+	],
+	"contributes": {
+		"themes": [
+			{
+				"id": "Nordic Byte Dark",
+				"label": "Nordic Byte Dark",
+				"uiTheme": "vs-dark",
+				"path": "./themes/nordicbyte-dark-color-theme.json"
+			},
+			{
+				"id": "Nordic Byte Light",
+				"label": "Nordic Byte Light",
+				"uiTheme": "vs",
+				"path": "./themes/nordicbyte-light-color-theme.json"
+			}
+		]
+	}
+}

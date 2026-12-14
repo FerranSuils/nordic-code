@@ -6,7 +6,7 @@ import { Icon, RustMark } from "../icon";
 
 export const Route = createFileRoute("/")({ component: Page });
 
-const repo = "https://github.com/rokartur/rscode";
+const repo = "https://github.com/FerranSuils/rscode";
 const latest = `${repo}/releases/latest`;
 // Windows ships as a pre-release, which /releases/latest skips.
 // Each icon has its own move while the pointer is on its button.
@@ -90,7 +90,7 @@ function Page() {
 
         <section className="mt-[38px] ml-(--indent) max-w-[620px] space-y-[19px] tracking-[-0.012em]">
           <p>
-            RSCode is VS Code 1.150.0 as a native app in Rust on GPUI. The workbench, editor and
+            Nordic Code is VS Code 1.150.0 as a native app in Rust on GPUI. The workbench, editor and
             services are Rust; extensions run unchanged in VS Code's own extension host, on Bun.
           </p>
           <p>
@@ -107,7 +107,7 @@ function Page() {
 
       <footer className="mt-[52px] ml-(--indent) text-[13px]/[1.35] tracking-[-0.01em] text-link">
         <nav className="flex flex-wrap gap-5">
-          <span>RSCode</span>
+          <span>Nordic Code</span>
           {links.map(([name, href]) => (
             <a key={name} href={href} className="transition-colors duration-150 hover:text-fg">
               {name}

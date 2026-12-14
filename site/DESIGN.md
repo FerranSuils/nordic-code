@@ -1,11 +1,11 @@
 ---
-name: RSCode
+name: Nordic Code
 description: Visual Studio Code, rebuilt in Rust
 colors: {
-  accent: "#f3632f",
-  page: "light-dark(#ffffff, #111111)", fg: "light-dark(#151515, #f3f3f3)", muted: "light-dark(#9b9b9b, #9a9a9a)",
-  subtle: "light-dark(#a0a0a0, #858585)", hover: "light-dark(#f1f1f1, #ffffff1a)", primary: "light-dark(#2f2f2f, #eeeeee)",
-  on-primary: "light-dark(#ffffff, #111111)", line: "light-dark(#1818180f, #ffffff1c)", link: "light-dark(#0f0f0f75, #ffffff5c)" }
+  accent: "#f26b1d",
+  page: "light-dark(#f7f7f5, #0b1120)", fg: "light-dark(#111318, #f3f5f9)", muted: "light-dark(#6b7280, #8b95a8)",
+  subtle: "light-dark(#8a90a0, #6b7488)", hover: "light-dark(#ecece8, #ffffff1a)", primary: "#f26b1d",
+  on-primary: "#ffffff", line: "light-dark(#0b11201a, #ffffff1c)", link: "light-dark(#c9500f, #ff8a45)" }
 typography:
   display: { fontFamily: "Inter Variable, -apple-system, sans-serif", fontSize: "22px", fontWeight: 500 }
 components:
@@ -14,20 +14,21 @@ components:
   button-secondary-hover: { backgroundColor: "{colors.hover}" }
 ---
 
-# Design System: RSCode
+# Design System: Nordic Code
 
 ## Overview
 
 The layout of poo's landing page (github.com/morajabi/poo, commit `1893c39`, MIT, credited in `NOTICE.txt`), the owner's choice. One left-indented column in `src/routes/index.tsx`: the app icon, the tagline as the one `h1` with a one-sentence summary, a download button per platform, an availability line, then `Desktop` in `src/desktop.tsx`, then three paragraphs from the README, the footer links and the legal line.
 
-`Desktop` is a Mac desktop: macOS 27's Golden Gate dynamic wallpaper (the first frame of Apple's aerial videos `GG_LM_H` and `GG_DM_H`, from the wallpaper manifest in `~/Library/Application Support/com.apple.wallpaper/aerials`, scaled to 2000 px as `src/images/wallpaper-light.webp` and `wallpaper-dark.webp`, the owner's choice), a menu bar with RSCode's menus, the editor screenshot as the window, and a benchmark panel with two metrics from the README. The panel hides below the `sm` breakpoint.
+`Desktop` is a Mac desktop: macOS 27's Golden Gate dynamic wallpaper (the first frame of Apple's aerial videos `GG_LM_H` and `GG_DM_H`, from the wallpaper manifest in `~/Library/Application Support/com.apple.wallpaper/aerials`, scaled to 2000 px as `src/images/wallpaper-light.webp` and `wallpaper-dark.webp`, the owner's choice), a menu bar with Nordic Code's menus, the editor screenshot as the window, and a benchmark panel with two metrics from the README. The panel hides below the `sm` breakpoint.
 
 The page follows the visitor's system theme (`color-scheme: light dark`): colors are `light-dark()` pairs, and the wallpaper and the screenshot swap between their light and dark files with `prefers-color-scheme`. The window has no CSS transform: a half-pixel translate blurs the screenshot.
 
 ## Colors
 
-- **Icon Orange** (`accent`), from `port/assets/icon.png`: only RSCode's bars in the benchmark panel.
-- **Primary** (`primary`, text `on-primary`) the download button of the visitor's platform. **Page** (`page`) the background, **Text** (`fg`) the heading and body, **Muted** (`muted`) the summary, whose two numbers are `fg`, **Subtle** (`subtle`) the availability line, **Rule** (`line`) the desktop border, **Link** (`link`) the footer, **Hover** (`hover`) the secondary button hover. `panel*` and `bar*` are the benchmark panel and the menu bar.
+- **Nordic Byte palette** (port/notes.md "Nordic Byte branding"): navy `#0b1120` surfaces, paper `#f7f7f5`, the Nordic Byte orange `#f26b1d` and the mark's blue `#2f6feb`.
+- **Icon Orange** (`accent`), the Nordic Byte orange of `port/assets/icon.png`: Nordic Code's bars in the benchmark panel.
+- **Primary** (`primary`, text `on-primary`) the download button of the visitor's platform, Nordic Byte orange with white text in both themes. **Page** (`page`) the background, **Text** (`fg`) the heading and body, **Muted** (`muted`) the summary, whose two numbers are `fg`, **Subtle** (`subtle`) the availability line, **Rule** (`line`) the desktop border, **Link** (`link`) the footer, **Hover** (`hover`) the secondary button hover. `panel*` and `bar*` are the benchmark panel and the menu bar.
 
 ## Components
 
@@ -44,5 +45,5 @@ Keyframes and their timing live in `@theme` in `src/styles.css`, eased with `eas
 - **Do** keep the line "Not affiliated with Microsoft. Visual Studio Code is a trademark of Microsoft." on the page.
 - **Do** retake both screenshots together, with the same window, folder and file, so the two themes show the same editor.
 - **Do** take every number in the summary, the panel and the paragraphs from `README.md`, and update them with it.
-- **Don't** draw a mark for RSCode, and don't show a Microsoft or VS Code logo.
+- **Don't** draw a mark for Nordic Code, and don't show a Microsoft or VS Code logo.
 - **Don't** put `accent` on a second thing.

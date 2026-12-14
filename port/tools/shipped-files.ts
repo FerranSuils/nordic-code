@@ -1,4 +1,4 @@
-// The files a RSCode build loads at runtime: the native binary, the extension host bundle and the built-in
+// The files a Nordic Code build loads at runtime: the native binary, the extension host bundle and the built-in
 // extensions with every package they resolve, transitively. Shared by port/tools/telemetry-source-check and the
 // app packaging (port/tools/package-app), so the check covers exactly what ships.
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -28,7 +28,7 @@ export function shippedBuiltins(extensionsDir: string): string[] {
 		.sort();
 }
 
-// A built-in's folder and its direct subfolders with a package.json of their own: the language servers' server/ (rscode#134).
+// A built-in's folder and its direct subfolders with a package.json of their own: the language servers' server/ (rokartur/rscode#134).
 export function packageDirs(extension: string) {
 	return ['.', ...[...new Bun.Glob('*/package.json').scanSync(extension)].map(dirname)];
 }

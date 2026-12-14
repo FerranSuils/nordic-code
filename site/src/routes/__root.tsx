@@ -10,7 +10,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RSCode: Visual Studio Code, rebuilt in Rust" },
+      { title: "Nordic Code: Visual Studio Code, rebuilt in Rust" },
       {
         name: "description",
         content:
