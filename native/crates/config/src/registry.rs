@@ -152,7 +152,19 @@ impl Registry {
         let Value::Object(port) = serde_json::from_str(PORT_SETTINGS).expect("port-settings.json is JSON") else {
             unreachable!("port-settings.json holds an object")
         };
-        settings.extend(port);
+        for (key, schema) in port {
+            // An entry marked `"$merge": true` changes only the fields it names of upstream's schema (port/notes.md
+            // "Nordic Byte branding": the default theme and editor font); any other entry is the port's own setting.
+            match (schema, settings.get_mut(&key)) {
+                (Value::Object(mut fields), Some(Value::Object(core))) if fields.get("$merge") == Some(&Value::Bool(true)) => {
+                    fields.remove("$merge");
+                    core.extend(fields);
+                }
+                (schema, _) => {
+                    settings.insert(key, schema);
+                }
+            }
+        }
         if cfg!(windows) {
             settings.extend(windows_settings());
         }
@@ -639,6 +651,20 @@ fn default_for_type(type_: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nordicbyte_branding_merges_the_default_theme_and_font_into_upstreams_schema() {
+        let registry = Registry::core();
+        let theme = registry.property("workbench.colorTheme").unwrap();
+        assert_eq!(theme.default_default, Some(json!("Nordic Byte Dark")));
+        assert!(theme.schema["enum"].as_array().unwrap().contains(&json!("Nordic Byte Light")));
+        assert_eq!(theme.schema["errorMessage"], json!("Theme is unknown or not installed."), "upstream's other fields stay");
+        assert!(theme.schema.get("$merge").is_none());
+        assert_eq!(registry.property("workbench.preferredLightColorTheme").unwrap().default_default, Some(json!("Nordic Byte Light")));
+        let font = registry.property("editor.fontFamily").unwrap();
+        assert_eq!(font.default_default, Some(json!("'JetBrains Mono', Menlo, Monaco, 'Courier New', monospace")));
+        assert!(font.schema["defaultSnippets"].is_array(), "upstream's font snippets stay");
+    }
 
     #[test]
     fn the_unc_settings_are_registered_only_on_windows_and_restrict_by_default() {
