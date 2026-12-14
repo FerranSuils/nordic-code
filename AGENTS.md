@@ -12,7 +12,7 @@ Three ways to lose work or leak it:
 
 The port's state, about 1 MB: search it with `rg`, never read it whole.
 
-- The ledger, the one source of truth. `port/ledger.md`, the open work: decisions, milestones with their "done when" checks and status; `port/ledger/done.md` the closed work. `port/ledger/units/<area>.md`, the Units table: one row per upstream unit with its milestone, status, open gaps and the narrowest check that proves it (`rg -n '^\| workbench/contrib/scm ' port/ledger/units`). A gap leaves its cell and an item turns `done` and moves to `done.md` in the commit that closes it; `bun port/tools/ledger-check.ts` checks the tables agree. A row that tracks a GitHub issue names it as `rscode#N`; `bun port/tools/ledger-issues.ts` lists where the rows and the issues disagree.
+- The ledger, the one source of truth. `port/ledger.md`, the open work: decisions, milestones with their "done when" checks and status; `port/ledger/done.md` the closed work. `port/ledger/units/<area>.md`, the Units table: one row per upstream unit with its milestone, status, open gaps and the narrowest check that proves it (`rg -n '^\| workbench/contrib/scm ' port/ledger/units`). A gap leaves its cell and an item turns `done` and moves to `done.md` in the commit that closes it; `bun port/tools/ledger-check.ts` checks the tables agree. A row that tracks a GitHub issue of `FerranSuils/rscode` names it as `rscode#N` (`rokartur/rscode#N` for an issue of the original RSCode repository); `bun port/tools/ledger-issues.ts` lists where the rows and the issues disagree.
 - `port/notes.md`: decisions, traps and findings per milestone, reached from the ledger rows (`rg -n '^## ' port/notes.md` lists its sections).
 
 How the code is built, read before the first edit in an area:
@@ -43,7 +43,7 @@ Rules:
 
 ### Issue tracker
 
-GitHub Issues in `rokartur/rscode` via `gh`. See `docs/agents/issue-tracker.md`.
+GitHub Issues in `FerranSuils/rscode` via `gh`. See `docs/agents/issue-tracker.md`.
 
 ### Pull requests
 

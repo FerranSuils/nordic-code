@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
-// Prints every place the ledger and the GitHub issues of rokartur/rscode disagree, and exits 1 if any. A row names an issue
-// as `rscode#N` in any cell. Open issues still labeled needs-triage are only counted. Needs gh: bun port/tools/ledger-issues.ts
+// Prints every place the ledger and the GitHub issues of FerranSuils/rscode disagree, and exits 1 if any. A row names an issue
+// as `rscode#N` in any cell; `rokartur/rscode#N`, an issue of the original RSCode repository, is not checked. Open issues still labeled needs-triage are only counted. Needs gh: bun port/tools/ledger-issues.ts
 import { readLedger } from './ledger.ts';
 
 const closedStatuses = ['done', 'decided', 'verified', 'removed', 'n/a'];
 
-const gh = Bun.spawnSync(['gh', 'issue', 'list', '-R', 'rokartur/rscode', '--state', 'all', '--limit', '10000', '--json', 'number,title,state,labels']);
+const gh = Bun.spawnSync(['gh', 'issue', 'list', '-R', 'FerranSuils/rscode', '--state', 'all', '--limit', '10000', '--json', 'number,title,state,labels']);
 if (gh.exitCode !== 0) {
 	throw new Error(`gh issue list failed: ${gh.stderr.toString()}`);
 }
@@ -20,7 +20,7 @@ const named = new Set<number>();
 const errors: string[] = [];
 for (const { line, status } of rows) {
 	const row = line.split(' | ').slice(0, 2).join(' | ');
-	for (const match of line.matchAll(/rscode#(\d+)/g)) {
+	for (const match of line.matchAll(/(?<![/\w])rscode#(\d+)/g)) {
 		const number = Number(match[1]);
 		const issue = issues.get(number);
 		named.add(number);

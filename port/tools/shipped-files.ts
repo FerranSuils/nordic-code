@@ -28,7 +28,7 @@ export function shippedBuiltins(extensionsDir: string): string[] {
 		.sort();
 }
 
-// A built-in's folder and its direct subfolders with a package.json of their own: the language servers' server/ (rscode#134).
+// A built-in's folder and its direct subfolders with a package.json of their own: the language servers' server/ (rokartur/rscode#134).
 export function packageDirs(extension: string) {
 	return ['.', ...[...new Bun.Glob('*/package.json').scanSync(extension)].map(dirname)];
 }
