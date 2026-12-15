@@ -34,7 +34,9 @@ fn the_picker_previews_the_focused_theme_writes_the_accepted_one_and_escape_rest
             extensions.push(scan_extension(&path, true).unwrap());
         }
     }
-    let theme = load_theme(&extensions, "Dark 2026").unwrap();
+    // The port's default theme (port/notes.md "Nordic Byte branding"): the window starts on the configured default.
+    extensions.push(scan_extension(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/extensions/nordicbyte-theme"), true).unwrap());
+    let theme = load_theme(&extensions, "Nordic Byte Dark").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-themes-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("User")).unwrap();
@@ -59,6 +61,7 @@ fn the_picker_previews_the_focused_theme_writes_the_accepted_one_and_escape_rest
             "Light (Visual Studio) (Visual Studio Light)",
             "Light Modern",
             "Light+",
+            "Nordic Byte Light",
             "Quiet Light",
             "Solarized Light",
             "--dark themes--Dark 2026 (Default Dark)",
@@ -69,6 +72,7 @@ fn the_picker_previews_the_focused_theme_writes_the_accepted_one_and_escape_rest
             "Kimbie Dark",
             "Monokai",
             "Monokai Dimmed",
+            "Nordic Byte Dark",
             "Red",
             "Solarized Dark",
             "Tomorrow Night Blue",
@@ -81,20 +85,20 @@ fn the_picker_previews_the_focused_theme_writes_the_accepted_one_and_escape_rest
         (input.placeholder.clone(), input.active_handles())
     });
     assert_eq!(placeholder.as_deref(), Some("Select Color Theme (detect system color mode disabled)"));
-    assert_eq!(active, [6], "the current theme is focused");
+    assert_eq!(active, [15], "the current theme is focused");
 
     cx.simulate_keystrokes("down");
     cx.executor().advance_clock(Duration::from_millis(199));
     cx.run_until_parked();
-    assert_eq!(theme_id(cx), "Dark 2026", "the preview waits 200ms");
+    assert_eq!(theme_id(cx), "Nordic Byte Dark", "the preview waits 200ms");
     cx.executor().advance_clock(Duration::from_millis(1));
     cx.run_until_parked();
-    assert_eq!(theme_id(cx), "Abyss");
+    assert_eq!(theme_id(cx), "Red");
     assert_eq!(sent(), [("$onColorThemeChange", vec![json!("dark")]), ("$acceptSyntaxHighlightingThemeChanged", vec![])]);
     assert_eq!(user_settings(), None, "a preview writes nothing");
 
     cx.simulate_keystrokes("escape");
-    assert_eq!(theme_id(cx), "Dark 2026");
+    assert_eq!(theme_id(cx), "Nordic Byte Dark");
     assert_eq!(sent(), [("$onColorThemeChange", vec![json!("dark")]), ("$acceptSyntaxHighlightingThemeChanged", vec![])]);
     assert_eq!(user_settings(), None, "restoring the current theme writes nothing");
 
@@ -111,9 +115,9 @@ fn the_picker_previews_the_focused_theme_writes_the_accepted_one_and_escape_rest
 
     // Picking the default again removes the user value (`updateValue` without a target).
     cx.simulate_keystrokes(&crate::keybindings::primary_keys("secondary-k secondary-t"));
-    cx.simulate_input("dark 2026");
+    cx.simulate_input("nordic byte dark");
     cx.simulate_keystrokes("enter");
-    assert_eq!(theme_id(cx), "Dark 2026");
+    assert_eq!(theme_id(cx), "Nordic Byte Dark");
     assert_eq!(serde_json::from_str::<Value>(&user_settings().unwrap()).unwrap(), json!({}));
 }
 
