@@ -237,7 +237,8 @@ fn save_windows_state(cx: &mut App) {
     if opened.len() < 2 {
         opened.clear();
     }
-    let user_data = cx.global::<crate::AppState>().user_data.clone();
+    // A bare test window has no app state, and so no user data to save the state to.
+    let Some(user_data) = cx.try_global::<crate::AppState>().map(|app| app.user_data.clone()) else { return };
     windows_state::save(&user_data, last_active.as_ref(), &opened, exact);
 }
 
