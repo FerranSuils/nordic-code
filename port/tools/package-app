@@ -7,7 +7,10 @@
 //   a Developer ID signs in the GUI session), NOTARIZE=1 (notarize and staple), VSCODE_GPUI_EXTENSIONS (default the reference's extensions), OUT (default native/target/Nordic Code.app),
 //   VERSION (default the VS Code tree's), PRERELEASE=1 (a pre-release: quality insider, version <VERSION>-insider; else quality stable), TAG (the GitHub release tag, default v<display version>, app-files.ts displayVersion),
 //   PRODUCT (a JSON object merged into product.json, for tests: '{"updateUrl": "http://127.0.0.1:8080"}'),
-//   ARCH (arm64 or x64, default the host's; for another arch first `cargo gc build --release -p app --target <triple>`)
+//   ARCH (arm64 or x64, default the host's; for another arch first `cargo gc build --release -p app --target <triple>`),
+//   REFERENCE_INFO_PLIST (the Info.plist whose document types the app takes, default the reference build's under REF),
+//   KEYCHAIN (a keychain that holds the IDENTITY key and the notary profile, unlocked: signing and notarization run
+//   here, not in the GUI session; .github/workflows/macos.yml), NOTARY_PROFILE (default vsrustium-notary)
 // Next to the app it writes the update zip and the feed entries of port/notes.md "Update feed", per platform and arch:
 //   NordicCode-<display version>-darwin-<arch>.zip and darwin-<arch>-prerelease.json, and darwin-<arch>.json unless PRERELEASE=1.
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -20,6 +23,8 @@ const ref = process.env.REF ?? join(process.env.HOME!, 'Developer/vscode-ref-1.1
 const extensionsDir = process.env.VSCODE_GPUI_EXTENSIONS ?? join(ref, 'extensions');
 const out = process.env.OUT ?? join(root, 'native/target/Nordic Code.app');
 const identity = process.env.IDENTITY ?? '-';
+const ciKeychain = process.env.KEYCHAIN;
+const notaryProfile = process.env.NOTARY_PROFILE ?? 'vsrustium-notary';
 // VS Code's target platform names (darwin-arm64, darwin-x64), as stores/mod.rs CURRENT_TARGET_PLATFORM and the update feeds.
 const platform = process.platform;
 const hostArch = process.arch === 'arm64' ? 'arm64' : 'x64';
@@ -85,7 +90,8 @@ if (wrongArch.length) {
 }
 
 // Info.plist: the reference build's document types (build/lib/electron.ts), the port's names and URL protocol.
-const reference = JSON.parse(await Bun.$`plutil -convert json -o - ${join(ref, '.build/electron/Code - OSS.app/Contents/Info.plist')}`.text());
+const referencePlist = process.env.REFERENCE_INFO_PLIST ?? join(ref, '.build/electron/Code - OSS.app/Contents/Info.plist');
+const reference = JSON.parse(await Bun.$`plutil -convert json -o - ${referencePlist}`.text());
 const plist = {
 	CFBundleDevelopmentRegion: 'en',
 	CFBundleDisplayName: product.nameLong,
@@ -136,26 +142,27 @@ writeFileSync(entitlements, `<?xml version="1.0" encoding="UTF-8"?>
 const binaries = machO.filter(file => file.startsWith(app));
 const timestamp = identity === '-' ? '--timestamp=none' : '--timestamp';
 // The Developer ID key sits in the login keychain, which stays locked in an ssh session (errSecInternalComponent):
-// signing with it runs as a script opened in the GUI session.
-const keychain = identity === '-' ? '' : `--keychain ${shellQuote(join(process.env.HOME!, 'Library/Keychains/login.keychain-db'))}`;
+// signing with it runs as a script opened in the GUI session. A KEYCHAIN the caller unlocked signs here.
+const keychain = identity === '-' ? '' : `--keychain ${shellQuote(ciKeychain ?? join(process.env.HOME!, 'Library/Keychains/login.keychain-db'))}`;
+const runSigning = (name: string, commands: string[]) => (identity === '-' || ciKeychain ? Bun.$`bash -ec ${commands.join('\n')}`.nothrow() : inGuiSession(name, commands));
 const sign = (paths: string[], withEntitlements: boolean) =>
 	`codesign --force ${timestamp} --options runtime ${keychain} --sign ${shellQuote(identity)} ${withEntitlements ? `--entitlements ${shellQuote(entitlements)}` : ''} ${paths.map(shellQuote).join(' ')}`;
 const commands = [...(binaries.length ? [sign(binaries, false)] : []), sign([join(contents, 'MacOS/bun')], true), sign([out], true)];
-const signed = identity === '-' ? await Bun.$`bash -ec ${commands.join('\n')}`.nothrow() : await inGuiSession('sign', commands);
+const signed = await runSigning('sign', commands);
 rmSync(entitlements);
 if (signed.exitCode !== 0) {
 	console.log(`codesign failed: ${signed.stderr.toString().trim()}`);
 	process.exit(1);
 }
 
-// NOTARIZE=1 submits the signed app with the notarytool profile vsrustium-notary (stored once by Artur in the
-// Studio's login keychain: xcrun notarytool store-credentials vsrustium-notary --apple-id <id> --team-id N529W98U62)
-// and staples the ticket.
+// NOTARIZE=1 submits the signed app with the notarytool profile NOTARY_PROFILE (vsrustium-notary, stored once by
+// Artur in the Studio's login keychain: xcrun notarytool store-credentials vsrustium-notary --apple-id <id> --team-id
+// N529W98U62; in CI stored in KEYCHAIN by .github/workflows/macos.yml) and staples the ticket.
 if (process.env.NOTARIZE === '1') {
 	const zip = `${out}.zip`;
-	const notarized = await inGuiSession('notarize', [
+	const notarized = await runSigning('notarize', [
 		`ditto -c -k --keepParent ${shellQuote(out)} ${shellQuote(zip)}`,
-		`xcrun notarytool submit ${shellQuote(zip)} --keychain-profile vsrustium-notary --wait`,
+		`xcrun notarytool submit ${shellQuote(zip)} --keychain-profile ${shellQuote(notaryProfile)} ${ciKeychain ? `--keychain ${shellQuote(ciKeychain)}` : ''} --wait`,
 		`xcrun stapler staple ${shellQuote(out)}`,
 	]);
 	rmSync(zip, { force: true });

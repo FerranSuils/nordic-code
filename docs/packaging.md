@@ -96,7 +96,7 @@ The helper is the app's own executable: `app/src/main.rs` hands `app/src/update/
 A release is made by hand; `port/notes.md` has the steps ("Update feed", "Publishing a release"). What must be true:
 
 - `release` in `port/product.json` is bumped, and `port/tools/build-exthost` ran after that.
-- One run of `port/tools/package-app` per arch, with `IDENTITY` and `NOTARIZE=1`, on a machine with a GUI session. `PRERELEASE=1` makes an Insiders build; `TAG` must be the tag the files are uploaded to, because the feed entry's URL names it.
+- One run of `port/tools/package-app` per arch, with `IDENTITY` and `NOTARIZE=1`, on a machine with a GUI session. `.github/workflows/macos.yml` runs it on a macOS arm64 runner instead: with the signing secrets it names, it imports the Developer ID into a keychain of its own and passes `KEYCHAIN`, so codesign and notarytool run without a GUI session. `PRERELEASE=1` makes an Insiders build; `TAG` must be the tag the files are uploaded to, because the feed entry's URL names it.
 - A stable release writes both feed entries, a pre-release only the pre-release one (`port/tools/app-files.ts::writeFeedEntries`). Both channels read fixed URLs, so an entry uploaded to the wrong release is an update nobody sees.
 - `.github/workflows/linux.yml` builds the Linux package as an artifact; it does not upload to a release. Publishing a release starts `.github/workflows/update-flake.yml` and `.github/workflows/update-issue-release-options.yml`, which commit to the default branch.
 
