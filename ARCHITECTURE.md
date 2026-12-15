@@ -43,6 +43,7 @@ Extensions start more processes (git, language servers). Those are children of t
 | `exthost` | The parent side of the extension host: process start, framing, RPC, the session, the MainThread calls that need no window, extension scan, install and the extension stores, HTTP requests. | `src/vs/workbench/services/extensions`, `src/vs/workbench/api/browser`, `src/vs/platform/extensionManagement` |
 | `config` | Settings: the registry, the layers and their merge, JSON with comments, JSON edits, variables, workspaces, URIs. | `src/vs/platform/configuration`, `src/vs/base/common/json.ts`, `src/vs/base/common/uri.ts` |
 | `files` | The file service over providers, the disk, text encodings, globs, the file watcher, file operations with undo. | `src/vs/platform/files`, `src/vs/base/common/glob.ts` |
+| `remote` | Mobile access: the `nordic-remote` JSON-over-HTTP server that shares folders with the Nordic Code mobile app (port/notes.md "Mobile access"). | none (port addition) |
 | `search` | File and text search over ripgrep, and the query builder. | `src/vs/workbench/services/search` |
 | `storage` | SQLite key-value storage, `storage.json` state, user data profiles. | `src/vs/base/parts/storage`, `src/vs/platform/state`, `src/vs/platform/userDataProfile` |
 | `textmate` | TextMate grammars and tokenization on Oniguruma, token colors. | the `vscode-textmate` package |
