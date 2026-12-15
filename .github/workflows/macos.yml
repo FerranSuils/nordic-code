@@ -1,0 +1,107 @@
+name: macOS
+
+# Builds the app on macOS arm64, smoke-runs it, packages Nordic Code.app (port/tools/package-app) with its update zip
+# and feed entries, smoke-runs the package and uploads it. With the signing secrets below the app is signed with the
+# owner's Developer ID and notarized; without them it is signed ad hoc, and Gatekeeper asks before the first launch.
+# Run by hand; a pull request that changes this file or package-app runs it too. Publishing a release stays a manual
+# step (port/notes.md "Update feed").
+#
+# Repository secrets (Settings, Secrets and variables, Actions), all five or none:
+#   MACOS_CERTIFICATE           the "Developer ID Application" certificate and its key, a .p12 file in base64
+#   MACOS_CERTIFICATE_PASSWORD  the .p12 file's password
+#   APPLE_ID                    the Apple Account of the developer team
+#   APPLE_TEAM_ID               the developer team's ID
+#   APPLE_APP_PASSWORD          an app-specific password of that Apple Account, for notarytool
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: An Insiders build (quality insider, version <VERSION>-insider)
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/macos.yml
+      - port/tools/package-app
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  macos:
+    name: macos (arm64)
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          # Like windows.yml: a release cache saved into the shared 10 GB pool evicts ci.yml's caches.
+          save-rust-cache: false
+      - run: cargo build --release -p app --locked
+        working-directory: native
+      - name: smoke
+        run: APP=native/target/release/rscode VSCODE_GPUI_EXTENSIONS=$PWD/upstream/extensions port/tools/linux/smoke
+      # package-app takes the document types of the reference build's Info.plist; the runners have no Electron build
+      # of upstream, so they read the released VS Code 1.150.0's, which build/lib/electron.ts writes from the same list.
+      - name: reference Info.plist
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/vscode.zip" https://update.code.visualstudio.com/1.150.0/darwin-arm64/stable
+          unzip -p "$RUNNER_TEMP/vscode.zip" 'Visual Studio Code.app/Contents/Info.plist' > "$RUNNER_TEMP/Info.plist"
+          rm "$RUNNER_TEMP/vscode.zip"
+          plutil -lint "$RUNNER_TEMP/Info.plist"
+      # A keychain of this job only, as Zed's script/bundle-mac and tauri-action do: the certificate, and the
+      # notarytool profile stored in it.
+      - name: signing keychain
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          if [[ -z $MACOS_CERTIFICATE ]]; then
+            echo "::warning::no MACOS_CERTIFICATE secret: the app is signed ad hoc and not notarized"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          echo "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
+          if [[ -z $identity ]]; then
+            echo "::error::MACOS_CERTIFICATE holds no Developer ID Application identity"
+            exit 1
+          fi
+          xcrun notarytool store-credentials nordic-code-notary --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --keychain "$keychain"
+          { echo "KEYCHAIN=$keychain"; echo "IDENTITY=$identity"; echo "NOTARY_PROFILE=nordic-code-notary"; echo "NOTARIZE=1"; } >> "$GITHUB_ENV"
+      # Signed ad hoc, the app fails only package-app's last check, Gatekeeper's `spctl -a`; the upload below fails
+      # when no package was written.
+      - name: package
+        env:
+          PRERELEASE: ${{ inputs.prerelease && '1' || '' }}
+          REFERENCE_INFO_PLIST: ${{ runner.temp }}/Info.plist
+        run: VSCODE_GPUI_EXTENSIONS=$PWD/upstream/extensions bun port/tools/package-app || [[ -z $KEYCHAIN ]]
+      - name: packaged smoke
+        run: APP="native/target/Nordic Code.app/Contents/MacOS/rscode" port/tools/linux/smoke
+      - name: delete the signing keychain
+        if: always()
+        run: if [[ -n $KEYCHAIN ]]; then security delete-keychain "$KEYCHAIN"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: darwin-arm64
+          path: |
+            native/target/NordicCode-*-darwin-arm64.zip
+            native/target/darwin-arm64*.json
+          if-no-files-found: error

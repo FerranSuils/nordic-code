@@ -26,7 +26,7 @@ The page follows the visitor's system theme (`color-scheme: light dark`): colors
 
 ## Colors
 
-- **Nordic Byte palette** (port/notes.md "Nordic Byte branding"): navy `#0b1120` surfaces, paper `#f7f7f5`, the Nordic Byte orange `#f26b1d` and the mark's blue `#2f6feb`.
+- **Nordic Byte palette** (port/notes.md "Nordic Byte branding"): navy `#0b1120` surfaces, paper `#f7f7f5`, the Nordic Byte orange `#f26b1d` and the mark's blue `#0085d6`.
 - **Icon Orange** (`accent`), the Nordic Byte orange of `port/assets/icon.png`: Nordic Code's bars in the benchmark panel.
 - **Primary** (`primary`, text `on-primary`) the download button of the visitor's platform, Nordic Byte orange with white text in both themes. **Page** (`page`) the background, **Text** (`fg`) the heading and body, **Muted** (`muted`) the summary, whose two numbers are `fg`, **Subtle** (`subtle`) the availability line, **Rule** (`line`) the desktop border, **Link** (`link`) the footer, **Hover** (`hover`) the secondary button hover. `panel*` and `bar*` are the benchmark panel and the menu bar.
 
