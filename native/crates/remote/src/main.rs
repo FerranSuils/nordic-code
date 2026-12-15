@@ -7,9 +7,10 @@
 
 #![forbid(unsafe_code)]
 
+use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
-use remote::{Root, Server, new_token};
+use remote::{Root, Server, new_token, pairing_link, pairing_qr};
 
 const USAGE: &str = "usage: nordic-remote [--host 127.0.0.1] [--port 47800] [--public-url URL] [--rg PATH] FOLDER...";
 
@@ -61,7 +62,18 @@ fn run() -> Result<(), String> {
     println!("  listening on {address}{}", if rg.is_none() { " (no ripgrep on PATH: search is off)" } else { "" });
     println!("  server URL:    {url}");
     println!("  pairing token: {token}");
-    println!("  pairing link:  nordiccode://pair?url={}&token={token}", encode(&url));
+    let link = pairing_link(&url, &token);
+    println!("  pairing link:  {link}");
+    println!("Scan with the Nordic Code app (Pair a Computer, Scan QR Code):");
+    let qr = pairing_qr(&link);
+    if std::io::stdout().is_terminal() {
+        // Bright white blocks on black, whatever the terminal's own colors: a phone reads only dark-on-light codes.
+        for line in qr.lines() {
+            println!("\x1b[97;40m{line}\x1b[0m");
+        }
+    } else {
+        println!("{qr}");
+    }
     println!("Anyone with the token can read and change the shared folders: keep it secret.");
     Server::new(roots, token, rg).serve(&address, 4).map_err(|err| format!("{address}: {err}"))
 }
@@ -70,7 +82,3 @@ fn find_on_path(binary: &str) -> Option<PathBuf> {
     std::env::split_paths(&std::env::var_os("PATH")?).map(|dir| dir.join(binary)).find(|path| path.is_file())
 }
 
-/// Percent-encoding of a URL as a query value.
-fn encode(value: &str) -> String {
-    value.bytes().map(|byte| if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) { (byte as char).to_string() } else { format!("%{byte:02X}") }).collect()
-}

@@ -70,6 +70,24 @@ pub fn new_token() -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
+/// The link the phone app pairs with: the server's URL and its token.
+pub fn pairing_link(url: &str, token: &str) -> String {
+    format!("nordiccode://pair?url={}&token={}", encode(url), encode(token))
+}
+
+/// The pairing link as a QR code drawn with half-block characters and its quiet zone: light modules are blocks and dark
+/// modules blanks, to print in light text on a dark background.
+pub fn pairing_qr(link: &str) -> String {
+    use qrcode::render::unicode::Dense1x2;
+    let code = qrcode::QrCode::with_error_correction_level(link, qrcode::EcLevel::L).expect("a pairing link fits a QR code");
+    code.render::<Dense1x2>().dark_color(Dense1x2::Light).light_color(Dense1x2::Dark).quiet_zone(true).build()
+}
+
+/// Percent-encoding of a URL as a query value.
+fn encode(value: &str) -> String {
+    value.bytes().map(|byte| if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) { (byte as char).to_string() } else { format!("%{byte:02X}") }).collect()
+}
+
 /// Equal strings in a time that depends only on their lengths, so a wrong token leaks nothing about the right one.
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0

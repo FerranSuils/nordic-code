@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 
-use super::{Root, Server};
+use super::{Root, Server, pairing_link, pairing_qr};
 
 const TOKEN: &str = "0123456789abcdef0123456789abcdef";
 
@@ -124,4 +124,21 @@ fn search_finds_lines_with_ripgrep() {
     assert_eq!(status, 200);
     assert_eq!(body["matches"], json!([{ "path": "sub/b.txt", "line": 1, "text": "beta needle" }]));
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn the_pairing_link_carries_the_url_and_token_as_query_values() {
+    let link = pairing_link("https://code.example/a b?c", "0123456789abcdef0123456789abcdef");
+    assert_eq!(link, "nordiccode://pair?url=https%3A%2F%2Fcode.example%2Fa%20b%3Fc&token=0123456789abcdef0123456789abcdef");
+}
+
+#[test]
+fn the_pairing_qr_code_is_a_square_of_half_blocks() {
+    let qr = pairing_qr(&pairing_link("https://code.example", &"f".repeat(64)));
+    let lines: Vec<&str> = qr.lines().collect();
+    let width = lines[0].chars().count();
+    assert!(lines.iter().all(|line| line.chars().count() == width), "every row has the same width");
+    // Two module rows per text row, and a quiet zone of 4 modules on every side.
+    assert_eq!(lines.len(), width.div_ceil(2));
+    assert!(lines[0].chars().all(|c| c == '█'), "the quiet zone is light");
 }
