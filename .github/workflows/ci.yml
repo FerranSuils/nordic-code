@@ -1,14 +1,30 @@
 name: CI
 
 # Repository checks, crate tests, SAFETY clippy checks, and smoke runs.
-# Pull requests run Linux x64 tests + clippy (and macOS when macOS-specific/build/Cargo files change);
-# push to main and workflow_dispatch run macOS + Linux x64 tests, clippy and smoke runs (CD).
+# Pull requests run Linux x64 tests + clippy; push to main and workflow_dispatch run Linux x64 tests, clippy and
+# smoke runs (CD). The macOS jobs run only on push to the macos branch (or a dispatch on it).
 # A pull request that changes only documents runs `checks` alone (port/tools/ci-changes).
 # Outside CI: ui-pair, pixel-check and api-tests need the reference app and a GUI session (port/tools/studio --lane).
 on:
   push:
-    branches: [main]
+    branches: [main, macos]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '**/*.png'
+      - '**/*.jpg'
+      - '**/*.svg'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '**/*.png'
+      - '**/*.jpg'
+      - '**/*.svg'
   workflow_dispatch:
 
 permissions:
@@ -98,7 +114,7 @@ jobs:
   safety-macos:
     name: SAFETY comments${{ github.event_name != 'pull_request' && ' and smoke' || '' }} (macos arm64)
     needs: changes
-    if: needs.changes.outputs.rust == 'true' && (github.event_name != 'pull_request' || needs.changes.outputs.macos == 'true')
+    if: github.ref_name == 'macos' && needs.changes.outputs.rust == 'true'
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -158,7 +174,7 @@ jobs:
   test-macos:
     name: test (macos arm64)
     needs: changes
-    if: needs.changes.outputs.rust == 'true' && (github.event_name != 'pull_request' || needs.changes.outputs.macos == 'true')
+    if: github.ref_name == 'macos' && needs.changes.outputs.rust == 'true'
     runs-on: macos-26
     timeout-minutes: 120
     steps:

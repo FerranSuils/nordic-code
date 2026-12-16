@@ -3,8 +3,10 @@ name: Windows
 # Builds the app on Windows x64 and arm64, runs the app and exthost tests there, the ones that need Windows included
 # (port/tools/windows-build only cross-compiles them), smoke-runs the build and its package, then packages the zip
 # (port/tools/package-windows) and the user setup (port/tools/windows/user-setup), installs the setup silently,
-# updates an installed lower release in place from a local feed and uploads both. Run by hand only; publishing a release stays a manual step (port/notes.md "Update feed").
+# updates an installed lower release in place from a local feed and uploads both. Runs on push to the windows branch or by hand; publishing a release stays a manual step (port/notes.md "Update feed").
 on:
+  push:
+    branches: [windows]
   workflow_dispatch:
     inputs:
       prerelease:
@@ -15,12 +17,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 defaults:
   run:
     shell: bash
 
 jobs:
   windows:
+    if: github.ref_name == 'windows'
     strategy:
       fail-fast: false
       matrix:

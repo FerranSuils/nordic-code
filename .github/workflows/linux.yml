@@ -1,8 +1,10 @@
 name: Linux
 
 # Builds the Linux x64 and arm64 packages (port/tools/package-linux) as README.md "Build" does on macOS, and uploads them.
-# Run by hand only; publishing a release stays a manual step (port/notes.md "Update feed").
+# Runs on push to the linux branch or by hand; publishing a release stays a manual step (port/notes.md "Update feed").
 on:
+  push:
+    branches: [linux]
   workflow_dispatch:
     inputs:
       prerelease:
@@ -13,9 +15,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   linux:
     name: linux-${{ matrix.arch }}
+    if: github.ref_name == 'linux'
     # The binary needs the glibc it was linked with: ubuntu-latest (26.04) asks for GLIBC_2.43, which Debian 13 and
     # Ubuntu 24.04 lack; 24.04's 2.39 matches port/tools/linux/Dockerfile.
     strategy:
