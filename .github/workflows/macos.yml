@@ -3,7 +3,7 @@ name: macOS
 # Builds the app on macOS arm64, smoke-runs it, packages Nordic Code.app (port/tools/package-app) with its update zip
 # and feed entries, smoke-runs the package and uploads it. With the signing secrets below the app is signed with the
 # owner's Developer ID and notarized; without them it is signed ad hoc, and Gatekeeper asks before the first launch.
-# Run by hand; a pull request that changes this file or package-app runs it too. Publishing a release stays a manual
+# Runs on push to the macos branch or by hand. Publishing a release stays a manual
 # step (port/notes.md "Update feed").
 #
 # Repository secrets (Settings, Secrets and variables, Actions), all five or none:
@@ -13,19 +13,21 @@ name: macOS
 #   APPLE_TEAM_ID               the developer team's ID
 #   APPLE_APP_PASSWORD          an app-specific password of that Apple Account, for notarytool
 on:
+  push:
+    branches: [macos]
   workflow_dispatch:
     inputs:
       prerelease:
         description: An Insiders build (quality insider, version <VERSION>-insider)
         type: boolean
         default: false
-  pull_request:
-    paths:
-      - .github/workflows/macos.yml
-      - port/tools/package-app
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -34,6 +36,7 @@ defaults:
 jobs:
   macos:
     name: macos (arm64)
+    if: github.ref_name == 'macos'
     runs-on: macos-26
     timeout-minutes: 180
     steps:
